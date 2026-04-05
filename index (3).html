@@ -1,0 +1,264 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Cumple Arturo!</title>
+    <style>
+        /* FONDO Y ESTILOS GENERALES */
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* Importante para que el confeti no cree scroll */
+            background: linear-gradient(-45deg, #e0f2fe, #bae6fd, #f0f9ff);
+            background-size: 400% 400%;
+            animation: moveBg 15s ease infinite;
+        }
+
+        @keyframes moveBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1 { color: #0369a1; margin: 10px 0; text-shadow: 1px 1px 2px white; }
+        .fecha { color: #64748b; font-weight: bold; font-size: 1.1em; }
+        .firma { font-style: italic; color: #3b82f6; margin-bottom: 20px; }
+        .instruccion { color: #ec4899; font-weight: bold; font-size: 1.1em; animation: pulse 1s infinite; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* EL REGALO Y LA INTERACCIÓN */
+        #zona-regalo {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 30px auto;
+            cursor: pointer;
+            z-index: 10; /* Por encima del confeti */
+        }
+
+        #regalo-emoji {
+            font-size: 100px;
+            transition: transform 0.1s ease-out;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #osito {
+            font-size: 120px;
+            display: none; /* Oculto al inicio */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            animation: aparezca 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation-delay: 0.2s; /* Un poco después de la explosión */
+        }
+
+        @keyframes aparezca {
+            to { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .decoracion { font-size: 30px; display: none; margin-top: 10px; position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); white-space: nowrap;}
+
+        /* PIEZAS ROTAS DEL REGALO */
+        .pieza {
+            position: absolute;
+            width: 12px; height: 12px;
+            pointer-events: none;
+            border-radius: 3px;
+            opacity: 0;
+            z-index: 15;
+        }
+
+        @keyframes boom {
+            0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; }
+        }
+
+        /* CONFETI */
+        .confeti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            opacity: 0.8;
+            z-index: 5; /* Detrás del regalo y osito */
+        }
+
+        @keyframes caer {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(var(--r)); opacity: 0; }
+        }
+
+        /* FUEGOS ARTIFICIALES (ESTRELLAS) */
+        .estrella {
+            position: absolute;
+            font-size: 20px;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 20; /* Por delante de todo */
+        }
+
+        @keyframes estallar Estrella {
+            0% { transform: translate(0,0) scale(0); opacity: 1; }
+            50% { opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) scale(1.5); opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="musica" preload="auto">
+        <source src="https://www.mboxdrive.com/las-mananitas.mp3" type="audio/mpeg">
+    </audio>
+
+    <h1>Feliz cumpleaños Arturo! 🎂</h1>
+    <div class="fecha">6/04/2026</div>
+    <p>¡Pasatela bien Arturo!</p>
+    <p class="firma">De Jhon a Arturo</p>
+    
+    <p class="instruccion" id="guia">¡Pica el regalo!</p>
+
+    <div id="zona-regalo" onclick="picar()">
+        <div id="regalo-emoji">🎁</div>
+        <div id="osito">🧸</div>
+        <div id="deco" class="decoracion">🚀🪅🎆🪅🚀</div>
+    </div>
+
+    <script>
+        let clics = 0;
+        let abierta = false;
+        let musicaIniciada = false;
+
+        function picar() {
+            if (abierta) return;
+
+            const sonido = document.getElementById('musica');
+            const regalo = document.getElementById('regalo-emoji');
+            
+            // Intentar sonar la música en el primer clic (los navegadores lo exigen)
+            if (!musicaIniciada) {
+                sonido.play().then(() => {
+                    musicaIniciada = true;
+                }).catch(() => {
+                    // Si falla (por permisos), lo reintentamos en el siguiente clic
+                });
+            }
+
+            clics++;
+
+            if (clics < 7) { // 7 clics para más emoción
+                // Sacudir y crecer el regalo
+                const rotacion = (clics % 2 === 0) ? (clics * 4) : -(clics * 4);
+                const escala = 1 + clics * 0.05;
+                regalo.style.transform = `rotate(${rotacion}deg) scale(${escala})`;
+            } else {
+                abrir();
+            }
+        }
+
+        function abrir() {
+            abierta = true;
+            document.getElementById('regalo-emoji').style.display = 'none';
+            document.getElementById('osito').style.display = 'block';
+            document.getElementById('deco').style.display = 'block';
+            document.getElementById('guia').innerHTML = "¡FELICIDADES ARTURO! 🎉";
+            document.getElementById('guia').style.color = "#0369a1";
+            
+            // 1. Explosión de pedacitos del regalo
+            crearPiezasRotoras(30);
+
+            // 2. Lluvia de Confeti
+            crearConfeti(50);
+
+            // 3. Fuegos Artificiales (Estrellas)
+            crearFuegosArtificiales(5); // 5 ráfagas
+        }
+
+        // --- FUNCIONES DE ANIMACIÓN ---
+
+        function crearPiezasRotoras(num) {
+            for (let i = 0; i < num; i++) {
+                const p = document.createElement('div');
+                p.className = 'pieza';
+                p.style.backgroundColor = ['#ef4444','#fbbf24','#3b82f6','#f472b6','#10b981','#ffffff'][Math.floor(Math.random()*6)];
+                p.style.left = '50%'; p.style.top = '50%';
+                p.style.setProperty('--x', (Math.random()-0.5)*500 + 'px');
+                p.style.setProperty('--y', (Math.random()-0.5)*500 + 'px');
+                p.style.setProperty('--r', Math.random()*1000 + 'deg');
+                p.style.animation = 'boom 1s ease-out forwards';
+                document.getElementById('zona-regalo').appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        function crearConfeti(num) {
+            for (let i = 0; i < num; i++) {
+                const c = document.createElement('div');
+                c.className = 'confeti';
+                c.style.backgroundColor = ['#ef4444','#fbbf24','#3b82f6','#f472b6','#10b981','#ffffff'][Math.floor(Math.random()*6)];
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.top = '-20px'; // Fuera de la pantalla arriba
+                c.style.width = Math.random() * 8 + 5 + 'px';
+                c.style.height = c.style.width;
+                c.style.setProperty('--r', Math.random()*720 + 'deg');
+                
+                // Duración y retraso aleatorios para que caigan poco a poco
+                const duracion = Math.random() * 3 + 2; // entre 2 y 5 segundos
+                const retraso = Math.random() * 2; // hasta 2 segundos de retraso
+                c.style.animation = `caer ${duracion}s linear ${retraso}s forwards`;
+                
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), (duracion + retraso) * 1000);
+            }
+        }
+
+        function crearFuegosArtificiales(numRafagas) {
+            for (let r = 0; r < numRafagas; r++) {
+                // Cada ráfaga sale en un momento y lugar diferente alrededor del osito
+                setTimeout(() => {
+                    // Lugar aleatorio cerca del osito
+                    const base_x = (Math.random() - 0.5) * 200;
+                    const base_y = (Math.random() - 0.5) * 200;
+                    
+                    for (let i = 0; i < 12; i++) { // 12 estrellas por ráfaga
+                        const e = document.createElement('div');
+                        e.className = 'estrella';
+                        e.innerHTML = ['⭐', '✨', '🌟'][Math.floor(Math.random()*3)]; // Emojis de estrellas
+                        e.style.left = '50%'; e.style.top = '50%';
+                        e.style.color = ['#fbbf24','#fef08a','#fcd34d','#10b981','#60a5fa'][Math.floor(Math.random()*5)];
+
+                        // Explosión circular
+                        const angulo = (i * 30) * (Math.PI / 180); // 30 grados cada una
+                        const distancia = 80 + Math.random() * 40;
+                        const x = base_x + Math.cos(angulo) * distancia;
+                        const y = base_y + Math.sin(angulo) * distancia;
+
+                        e.style.setProperty('--x', x + 'px');
+                        e.style.setProperty('--y', y + 'px');
+                        e.style.animation = 'estallarEstrella 0.8s ease-out forwards';
+                        
+                        document.getElementById('zona-regalo').appendChild(e);
+                        setTimeout(() => e.remove(), 800);
+                    }
+                }, r * 400); // 0.4s entre cada ráfaga
+            }
+        }
+
+    </script>
+</body>
+</html>
